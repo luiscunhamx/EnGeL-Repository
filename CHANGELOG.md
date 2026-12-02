@@ -5,6 +5,12 @@ Version rule: patch (x.y.**Z**) = wording; minor (x.**Y**.0) = steps or values; 
 
 ## Unreleased
 
+## v1.0.0 (2026-12-02)
+
+First versioned release of the handbook. Protocols marked `draft` are still drafts.
+
+- EnGeL-MOLB-PICOGREEN 1.2.0 (2026-12-02): incubation with the working reagent 5 min (was 2 min), as updated by Andreia Quaresma; confirmed by Luís Cunha.
+- Handbook: release tags are semantic versions (`vX.Y.Z`); README updated.
 - EnGeL-MOLB-QUBIT 1.2.0 and EnGeL-MOLB-PICOGREEN 1.1.1 (2026-11-20): Qubit working solution (standard kits 1:200, within 3 h; 1X kits ready to use), sample volume 1–20 µL, calibration and assay ranges from the Qubit user guidance; PicoGreen: a failed standard curve is repeated.
 - EnGeL-MOLB-NANODROP 1.1.0, EnGeL-MOLB-QUBIT 1.1.0, EnGeL-MOLB-PICOGREEN 1.1.0, EnGeL-MOLB-RNA 1.3.0 (2026-11-20): Luísa Fraga credited for testing and adjustments; Qubit 4 (from the instrument photo) with HS and BR assays; readings above the range diluted and measured again; RNA purity classic ratios (A260/A280 about 2.0, A260/A230 2.0–2.2) and > 10 ng/µL. Equipment list: Qubit 4 Fluorometer (Invitrogen).
 - Nucleic acid QC split into three protocols at the request of the lab technicians: EnGeL-MOLB-NANODROP 1.0.0 (purity), EnGeL-MOLB-QUBIT 1.0.0 (dsDNA, single samples) and EnGeL-MOLB-PICOGREEN 1.0.0 (dsDNA, 96-well plates). EnGeL-MOLB-NAQC (1.3.0) is replaced by them and removed. Cross-references updated in EnGeL-MOLB-DNA-MAG 1.3.2, EnGeL-MOLB-DNA-COL 1.2.2, EnGeL-MOLB-DNA-BARC 1.1.2, EnGeL-MOLB-DNA-BEE 1.2.2, EnGeL-MOLB-MB 1.4.2, EnGeL-MOLB-RNA 1.2.7 and EnGeL-BIOINF-RNASEQ 1.1.2, the shared DNA storage and QC text, and the three workflows.

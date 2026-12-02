@@ -2,8 +2,8 @@
 title: "Double-stranded DNA concentration in 96-well plates with PicoGreen (FLUOstar Omega plate reader)"
 short-title: "DNA concentration, 96-well plates (PicoGreen)"
 protocol-id: EnGeL-MOLB-PICOGREEN
-version: 1.1.1
-date: 2026-11-20
+version: 1.2.0
+date: 2026-12-02
 status: draft
 area: Molecular biology (MOLB)
 author:
@@ -50,6 +50,10 @@ version-history:
   - version: 1.1.1
     date: 2026-11-20
     change: "Action when the standard curve fails: repeat the curve (confirmed by Luís Cunha)."
+    by: "Luís Cunha"
+  - version: 1.2.0
+    date: 2026-12-02
+    change: "Incubation with the working reagent 5 min (was 2 min), as updated by Andreia Quaresma (confirmed by Luís Cunha)."
     by: "Luís Cunha"
 ---
 
