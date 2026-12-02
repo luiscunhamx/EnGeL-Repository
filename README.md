@@ -3,7 +3,7 @@
 Standard operating protocols of the **Environmental Genomics Laboratory (EnGeL-UC)**, Centre for Functional Ecology, University of Coimbra.
 Each protocol is one Quarto Markdown file (`.qmd`). The website, PDFs, Word files and bench sheets are generated from it.
 
-Website (after the first release): <https://luiscunhamx.github.io/EnGeL-Repository/>
+Handbook website: <https://luiscunhamx.github.io/EnGeL-Repository/> · Lab website: <https://envigenomics.eu>
 
 ## Folders
 
