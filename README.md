@@ -59,7 +59,7 @@ How to contribute: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Releases and DOI
 
-A release (GitHub → Releases → *Draft a new release*, tag `vYYYY.MM`) publishes the website and, once the Zenodo–GitHub integration is switched on, gets a DOI for the whole handbook. Protocols in a release should have status `released` and no `[TO CONFIRM]`.
+A release (GitHub → Releases → *Draft a new release*, tag `vX.Y.Z`, e.g. `v1.0.0`) publishes the website and, once the Zenodo–GitHub integration is switched on, gets a DOI for the whole handbook. Protocols in a release should have status `released` and no `[TO CONFIRM]`.
 
 ## Licence
 
