@@ -8,7 +8,12 @@
   _quarto.yml (sidebar block)  sidebar with short titles, in workflow order (SIDEBAR_ORDER)
   handbook/equipment/index.qmd instruments (data/equipment.yml) with the protocols that use them
 Generated files are overwritten every time: edit the protocol, never these files."""
-import os, re, glob, yaml
+import os, re, sys, glob, yaml
+
+# Windows consoles default to cp1252 and cannot print characters such as − or µ: always write UTF-8
+for _s in (sys.stdout, sys.stderr):
+    try: _s.reconfigure(encoding='utf-8', errors='replace')
+    except (AttributeError, ValueError): pass
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
