@@ -8,10 +8,19 @@
   _quarto.yml (sidebar block)  sidebar with short titles, in workflow order (SIDEBAR_ORDER)
   handbook/equipment/index.qmd instruments (data/equipment.yml) with the protocols that use them
 Generated files are overwritten every time: edit the protocol, never these files."""
-import os, re, glob, yaml
+import os, re, sys, glob, yaml
+
+# Windows consoles default to cp1252 and cannot print characters such as − or µ: always write UTF-8
+for _s in (sys.stdout, sys.stderr):
+    try: _s.reconfigure(encoding='utf-8', errors='replace')
+    except (AttributeError, ValueError): pass
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
+
+def globp(pattern, **kw):
+    """glob with forward slashes on every system (Windows returns backslashes; links and folder tests expect /)."""
+    return [p.replace(os.sep, '/') for p in glob.glob(pattern, **kw)]
 
 def read_qmd(path):
     text = open(path, encoding='utf-8').read()
@@ -30,7 +39,7 @@ def section(body, name):
 
 def protocols():
     out = []
-    for p in sorted(glob.glob('protocols/**/*.qmd', recursive=True)):
+    for p in sorted(globp('protocols/**/*.qmd', recursive=True)):
         meta, body = read_qmd(p)
         if meta.get('protocol-id'):
             out.append((p, meta, resolve_includes(body, os.path.dirname(p))))
@@ -129,9 +138,9 @@ def to_confirm(protos):
     allrows, parts = [], []
     summary = ['| Protocol | Status | Open values |', '|:--|:--|--:|']
     sources = [(m['protocol-id'], p, m.get('status', ''), m.get('version', '')) for p, m, _ in protos]
-    sources += [(os.path.basename(f), f, 'include', '') for f in sorted(glob.glob('includes/_*.qmd'))]
-    sources += [('workflows/' + os.path.basename(f), f, 'workflow page', '') for f in sorted(glob.glob('workflows/*.qmd'))]
-    sources += [(os.path.relpath(f), f, 'handbook', '') for f in sorted(glob.glob('handbook/**/*.qmd', recursive=True))]
+    sources += [(os.path.basename(f), f, 'include', '') for f in sorted(globp('includes/_*.qmd'))]
+    sources += [('workflows/' + os.path.basename(f), f, 'workflow page', '') for f in sorted(globp('workflows/*.qmd'))]
+    sources += [(os.path.relpath(f).replace(os.sep, '/'), f, 'handbook', '') for f in sorted(globp('handbook/**/*.qmd', recursive=True))]
     for pid, path, status, ver in sources:
         found = scan_tc(path)
         if not found: continue
@@ -226,7 +235,7 @@ def sidebar(protos):
           '          - handbook/EnGeL-GUIDE-SAMPLES.qmd', '          - handbook/internal.qmd']
     # Equipment: its own section, with the instrument list first and then every instrument guide in handbook/equipment/ (by title)
     eq_guides = []
-    for f in sorted(glob.glob('handbook/equipment/*.qmd')):
+    for f in sorted(globp('handbook/equipment/*.qmd')):
         if os.path.basename(f) == 'index.qmd': continue
         t = (read_qmd(f)[0].get('title') or os.path.basename(f))
         eq_guides.append((t, f))
@@ -240,7 +249,7 @@ def sidebar(protos):
             L += [f'          - href: {p}', f'            text: {q(m.get("short-title") or m["title"])}']
     L += ['      - section: "Workflows"', '        contents:']
     wf_order = ['workflows/soil-fauna-metabarcoding.qmd', 'workflows/single-specimen-barcoding.qmd', 'workflows/rna.qmd', 'workflows/sequencing-submission.qmd']
-    wfs = [w for w in wf_order if os.path.exists(w)] + sorted(w for w in glob.glob('workflows/*.qmd') if w not in wf_order)
+    wfs = [w for w in wf_order if os.path.exists(w)] + sorted(w for w in globp('workflows/*.qmd') if w not in wf_order)
     L += [f'          - {w}' for w in wfs]
     L += ['      - section: "Bench sheets"', '        contents:']
     for p, m in sorted([(p, m) for p, m, _ in protos], key=key):
@@ -276,7 +285,7 @@ def equipment(protos):
 def write(path, txt):
     old = open(path, encoding='utf-8').read() if os.path.exists(path) else None
     if old != txt:
-        open(path, 'w', encoding='utf-8').write(txt)
+        open(path, 'w', encoding='utf-8', newline='\n').write(txt)
 
 if __name__ == '__main__':
     ps = protocols()

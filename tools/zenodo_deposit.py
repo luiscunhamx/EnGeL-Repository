@@ -283,7 +283,7 @@ def cmd_reserve(args):
         dep = z.create(dict(md, prereserve_doi=True))
 
     doi, dep = reserved_doi(z, dep)
-    concept = f'{z.prefix}/zenodo.{dep["conceptrecid"]}'
+    concept = dep.get('conceptdoi') or f'{doi.split("/")[0]}/zenodo.{dep["conceptrecid"]}'   # same prefix as the reserved DOI
     ids = {'zenodo-id': dep['id'], 'protocol-doi': doi, 'concept-doi': concept}
     set_ids(path, pid, args.sandbox, ids)
     where = 'tools/.zenodo_sandbox.json (sandbox: the .qmd is not changed)' if args.sandbox else path
