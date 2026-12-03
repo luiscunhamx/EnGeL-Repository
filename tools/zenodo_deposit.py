@@ -83,6 +83,11 @@ class Zenodo:
         r = self.call('POST', f'/deposit/depositions/{dep_id}/actions/newversion')
         return self.call('GET', r['links']['latest_draft'])
 
+    # Zenodo's current (InvenioRDM) API: the reservation that the "Get a DOI now!" button makes
+    def reserve_doi(self, rec_id): return self.call('POST', f'/records/{rec_id}/draft/pids/doi')
+    def draft_doi(self, rec_id):
+        return ((self.call('GET', f'/records/{rec_id}/draft').get('pids') or {}).get('doi') or {}).get('identifier')
+
     def files(self, dep_id): return self.call('GET', f'/deposit/depositions/{dep_id}/files')
     def delete_file(self, dep_id, file_id): self.call('DELETE', f'/deposit/depositions/{dep_id}/files/{file_id}')
 
@@ -246,13 +251,16 @@ def write_yaml_fields(path, fields):
 
 # ---------------------------------------------------------------- commands
 def reserved_doi(z, dep):
-    pre = (dep.get('metadata') or {}).get('prereserve_doi') or {}
-    if not pre.get('doi'):
-        dep = z.update(dep['id'], dict(dep.get('metadata') or {}, prereserve_doi=True))
-        pre = (dep.get('metadata') or {}).get('prereserve_doi') or {}
-    if not pre.get('doi'):
-        raise Stop(f'Zenodo did not return a reserved DOI for draft {dep["id"]}')
-    return pre['doi'], dep
+    """Reserve the draft's DOI (same as "Get a DOI now!" on the upload form) and return it."""
+    doi = z.draft_doi(dep['id'])
+    if not doi:
+        rec = z.reserve_doi(dep['id'])
+        doi = ((rec.get('pids') or {}).get('doi') or {}).get('identifier')
+    if not doi:
+        raise Stop(f'Zenodo did not reserve a DOI for draft {dep["id"]}; reserve it on the upload form ("Get a DOI now!") and run again')
+    if not doi.endswith(f'zenodo.{dep["id"]}'):
+        raise Stop(f'reserved DOI {doi} does not match draft {dep["id"]}: check the draft on Zenodo before going on')
+    return doi, dep
 
 
 def cmd_reserve(args):
@@ -277,13 +285,13 @@ def cmd_reserve(args):
             dep = z.new_version(dep['id'])
             for f in z.files(dep['id']):                            # Zenodo copies the old files into the new version
                 z.delete_file(dep['id'], f['id'])
-        dep = z.update(dep['id'], dict(md, prereserve_doi=True))
+        dep = z.update(dep['id'], md)
     else:
         print(f'{pid}: creating a new Zenodo record …')
-        dep = z.create(dict(md, prereserve_doi=True))
+        dep = z.create(md)
 
     doi, dep = reserved_doi(z, dep)
-    concept = dep.get('conceptdoi') or f'{doi.split("/")[0]}/zenodo.{dep["conceptrecid"]}'   # same prefix as the reserved DOI
+    concept = f'{doi.split("/")[0]}/zenodo.{dep["conceptrecid"]}'     # same prefix as the reserved DOI (10.5281; sandbox 10.5072)
     ids = {'zenodo-id': dep['id'], 'protocol-doi': doi, 'concept-doi': concept}
     set_ids(path, pid, args.sandbox, ids)
     where = 'tools/.zenodo_sandbox.json (sandbox: the .qmd is not changed)' if args.sandbox else path
@@ -321,8 +329,10 @@ def cmd_upload(args):
     if dep.get('submitted'):
         raise Stop(f'record {dep["id"]} is already published; files can no longer be changed (make a new version)')
     md = metadata(path, meta, body, pid, args.sandbox)
-    md['prereserve_doi'] = (dep.get('metadata') or {}).get('prereserve_doi') or True
     z.update(dep['id'], md)
+    doi_now = z.draft_doi(dep['id']) or reserved_doi(z, dep)[0]       # re-reserve if the update dropped it (same number)
+    if doi_now != ids['protocol-doi']:
+        raise Stop(f'the draft now has DOI {doi_now}, but the protocol says {ids["protocol-doi"]}: check the draft on Zenodo')
     for f in z.files(dep['id']):                                    # replace earlier uploads of the same draft
         z.delete_file(dep['id'], f['id'])
     bucket = dep['links']['bucket']
