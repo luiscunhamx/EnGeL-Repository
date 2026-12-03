@@ -13,7 +13,7 @@ Publish yourself.
 
   python tools/zenodo_deposit.py status protocols/molb/EnGeL-MOLB-MB.qmd     shows what Zenodo holds for the protocol
 
-Test first with --sandbox (sandbox.zenodo.org: test DOIs, nothing permanent). In sandbox mode the .qmd is NOT changed;
+Test first with --sandbox (sandbox.zenodo.org: test DOIs, nothing permanent; no community). In sandbox mode the .qmd is NOT changed;
 the test record ids are kept in tools/.zenodo_sandbox.json (not committed).
 
 Access token: create it yourself on Zenodo (Account → Applications → Personal access tokens; scopes deposit:write and
@@ -148,7 +148,7 @@ def md_to_html(text):
     return '\n'.join(out)
 
 
-def metadata(path, meta, body, pid):
+def metadata(path, meta, body, pid, sandbox=False):
     kind = 'guide' if meta.get('guide-id') else 'protocol'
     full = resolve_includes(body, os.path.dirname(path))
     purpose = section(full, 'Purpose and scope').strip()
@@ -164,7 +164,7 @@ def metadata(path, meta, body, pid):
     keywords = ['standard operating protocol' if kind == 'protocol' else 'laboratory handbook', 'EnGeL-UC', pid]
     if area:
         keywords.append(area)
-    return {
+    md = {
         'upload_type': 'publication',
         'publication_type': 'technicalnote',
         'title': f'{meta["title"]} ({pid})',
@@ -176,12 +176,14 @@ def metadata(path, meta, body, pid):
         'access_right': 'open',
         'license': 'cc-by-4.0',
         'keywords': keywords,
-        'communities': [{'identifier': COMMUNITY}],
         'related_identifiers': [
             {'identifier': url, 'relation': 'isVariantFormOf', 'resource_type': 'publication-technicalnote', 'scheme': 'url'},
             {'identifier': REPO, 'relation': 'isPartOf', 'scheme': 'url'},
         ],
     }
+    if not sandbox:                                                 # the engel community exists on zenodo.org only
+        md['communities'] = [{'identifier': COMMUNITY}]
+    return md
 
 
 def release_checks(path, meta, raw):
@@ -260,7 +262,7 @@ def cmd_reserve(args):
     if not args.sandbox:
         release_checks(path, meta, raw)
     z = Zenodo(args.sandbox)
-    md = metadata(path, meta, body, pid)
+    md = metadata(path, meta, body, pid, args.sandbox)
     ids = get_ids(meta, pid, args.sandbox)
 
     if ids.get('zenodo-id'):
@@ -318,7 +320,7 @@ def cmd_upload(args):
     dep = z.get(ids['zenodo-id'])
     if dep.get('submitted'):
         raise Stop(f'record {dep["id"]} is already published; files can no longer be changed (make a new version)')
-    md = metadata(path, meta, body, pid)
+    md = metadata(path, meta, body, pid, args.sandbox)
     md['prereserve_doi'] = (dep.get('metadata') or {}).get('prereserve_doi') or True
     z.update(dep['id'], md)
     for f in z.files(dep['id']):                                    # replace earlier uploads of the same draft
