@@ -18,3 +18,5 @@ __pycache__/
 .DS_Store
 Thumbs.db
 desktop.ini
+# Zenodo sandbox test records (tools/zenodo_deposit.py --sandbox)
+tools/.zenodo_sandbox.json

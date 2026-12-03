@@ -126,9 +126,13 @@ local function history(meta)
   for _, a in ipairs(author_list(meta)) do table.insert(names, cite_name(a.name)) end
   local year = str(meta.date):sub(1, 4)
   local doi = meta['protocol-doi'] and str(meta['protocol-doi']) or '[TO CONFIRM]'
+  local function doilink(d) if d:match('^10%.%d+/') then return '[' .. d .. '](https://doi.org/' .. d .. ')' end return d end
   local kind = meta['guide-id'] and 'guide' or 'protocol'
   local cite = table.concat(names, ', ') .. ' (' .. year .. '). ' .. str(meta.title) .. '. EnGeL-UC ' .. kind .. ' ' ..
-    str(meta['protocol-id'] or meta['guide-id']) .. ', version ' .. str(meta.version) .. '. Zenodo. DOI ' .. doi .. '.'
+    str(meta['protocol-id'] or meta['guide-id']) .. ', version ' .. str(meta.version) .. '. Zenodo. DOI ' .. doilink(doi) .. '.'
+  if meta['concept-doi'] then
+    cite = cite .. '\n\nAll versions (always resolves to the latest): DOI ' .. doilink(str(meta['concept-doi'])) .. '.'
+  end
   local blocks = md(table.concat(t, '\n'))
   blocks:extend(md('**How to cite**\n\n' .. cite .. '\n\n**Licence**\n\nText: CC BY 4.0. Code: MIT. Logos are the property of their institutions and are not covered by the licence.'))
   return blocks

@@ -2,7 +2,7 @@
 ERROR = must be fixed; WARN = look at it (the unit and reagent checks are pattern-based and can flag false alarms).
 Checks: YAML header; section order; [TO CONFIRM] (none allowed when status is released; Open questions present);
 no personal e-mail addresses; Materials reagents used in the procedure and vice versa; quantities with units;
-includes and internal links exist; version history and CHANGELOG match the version."""
+includes and internal links exist; version history and CHANGELOG match the version; DOIs (released = real Zenodo DOI)."""
 import os, re, sys, glob, yaml
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from prerender import read_qmd, resolve_includes, section, ROOT
@@ -20,6 +20,16 @@ ALLOWED_EMAILS = set(l.strip() for l in open('data/allowed_emails.txt', encoding
 errors, warns = [], []
 def err(p, m): errors.append(f'ERROR {p}: {m}')
 def warn(p, m): warns.append(f'WARN  {p}: {m}')
+
+DOI = re.compile(r'^10\.\d{4,9}/\S+$')
+def doi_problems(path, meta, status):
+    """DOIs come from tools/zenodo_deposit.py: protocol-doi (this version), concept-doi (all versions), zenodo-id."""
+    d, c = str(meta.get('protocol-doi', '') or ''), str(meta.get('concept-doi', '') or '')
+    for key, val in (('protocol-doi', d), ('concept-doi', c)):
+        if val.startswith('10.5072/'): err(path, f'{key} is a Zenodo sandbox (test) DOI: {val}')
+        elif val and not val.startswith('[TO CONFIRM') and not DOI.match(val): err(path, f'{key} is not a DOI (10.xxxx/...): {val}')
+    if status == 'released' and not DOI.match(d): err(path, 'released without a DOI: run python tools/zenodo_deposit.py reserve')
+    if DOI.match(d) and not (DOI.match(c) and meta.get('zenodo-id')): warn(path, 'protocol-doi set by hand? concept-doi and zenodo-id are missing')
 
 def names(meta):
     out = []
@@ -74,6 +84,7 @@ for path in sorted(glob.glob('protocols/**/*.qmd', recursive=True)):
     if order != [s for s in SECTIONS if s in order]: err(path, 'sections not in template order')
     if 'Minimum to record' not in section(body, 'Data and metadata'): err(path, '"Minimum to record" block missing in Data and metadata')
     n_tc = len(re.findall(r'\[TO CONFIRM', body + str(meta)))
+    doi_problems(path, meta, status)
     if n_tc and status == 'released': err(path, f'{n_tc} [TO CONFIRM] left in a released protocol')
     if n_tc and not section(body, 'Open questions').strip(): err(path, f'{n_tc} [TO CONFIRM] but no Open questions section')
     for e in set(EMAIL.findall(raw + str(meta))):
@@ -123,6 +134,7 @@ for path in sorted(glob.glob('handbook/**/EnGeL-GUIDE-*.qmd', recursive=True)):
             err(path, f'author without valid ORCID (or no-orcid: true, only if confirmed): {a.get("name")}')
     names_ = [a.get('name') for a in (meta.get('author') or []) if isinstance(a, dict)]
     if meta.get('reviewed-by') in names_ and names_[-1] != meta.get('reviewed-by'): err(path, 'the reviewer must be the last author')
+    doi_problems(path, meta, meta.get('status'))
     n_tc = len(re.findall(r'\[TO CONFIRM', raw))
     if n_tc and meta.get('status') == 'released': err(path, f'{n_tc} [TO CONFIRM] left in a released guide')
     if n_tc and '## Open questions' not in raw: err(path, '[TO CONFIRM] marks but no Open questions section')
