@@ -24,7 +24,8 @@ deposit:actions; a separate token on sandbox.zenodo.org) and put it in an enviro
 Rules enforced on zenodo.org (not on the sandbox): status released; no [TO CONFIRM] left except the DOI itself; every
 author has an ORCID or no-orcid: true. A DOI cannot be deleted once the record is published.
 Names: Zenodo needs family name and given names. The last word is taken as the family name; a name with particles
-(de, da, van, den, ...) needs `family:` in data/people.yml (for example  family: "Benedet de Santo"), or the script stops.
+(de, da, van, den, ...) needs `family:` in data/people.yml, or the script stops; `given:` as well sets the name shown on
+Zenodo exactly (for example  family: "Santo"  given: "Fernanda"  gives "Santo, Fernanda").
 Only the Python standard library and PyYAML are used."""
 import argparse, html, json, os, re, sys, urllib.error, urllib.request
 import yaml
@@ -110,14 +111,15 @@ def creator(a, ppl):
     name = a.get('name') if isinstance(a, dict) else str(a)
     rec = ppl.get(name, {})
     words = name.split()
-    family = rec.get('family')
+    family, given = rec.get('family'), rec.get('given')
     if not family:
         if any(w.lower() in PARTICLES for w in words[1:-1]):
             raise Stop(f'"{name}": cannot tell the family name; add  family: "..."  to this person in data/people.yml')
         family = words[-1]
-    if not name.endswith(family):
-        raise Stop(f'"{name}": family name "{family}" in data/people.yml is not the end of the name')
-    given = name[:-len(family)].strip()
+    if given is None:                                               # given names = the rest of the name
+        if not name.endswith(family):
+            raise Stop(f'"{name}": family name "{family}" in data/people.yml is not the end of the name')
+        given = name[:-len(family)].strip()
     affil = rec.get('affiliation') or DEFAULT_AFFIL
     affil = re.sub(r'\s*\([^)]*\)\s*$', '', affil).strip() or DEFAULT_AFFIL     # drop notes such as "(not an EnGeL member)"
     c = {'name': f'{family}, {given}' if given else family, 'affiliation': affil}
