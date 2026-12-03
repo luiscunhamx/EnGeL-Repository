@@ -11,6 +11,7 @@ The lab handbook collects everything that is not a protocol: the rules everyone 
 | [Lab rules and safety](EnGeL-GUIDE-LABRULES.qmd) | General rules, cleaning, waste, consumables, freezers, incidents |
 | [File and folder management](EnGeL-GUIDE-FILES.qmd) | Naming and organising project files, scripts and the lab notebook |
 | [Sample labelling and storage](EnGeL-GUIDE-SAMPLES.qmd) | Sample labels, storage conditions and the sample log |
+| [Giving a protocol its DOI on Zenodo](EnGeL-GUIDE-DOI.qmd) | For the handbook maintainer: citable DOIs for released protocols, new versions, troubleshooting |
 | [Lab members only](internal.qmd) | Shared folder with logs, registers and internal documents |
 
 **Equipment** has its own section in the menu: the [instrument list](equipment/index.qmd), with the protocols that use each instrument, and a guide for each instrument that needs one (for example the [bench autoclave](equipment/EnGeL-GUIDE-AUTOCLAVE.qmd)).

@@ -232,7 +232,7 @@ def sidebar(protos):
     L = ['      - href: index.qmd', '        text: Home', '      - register.qmd', '      - to-confirm.qmd', '      - people.qmd']
     L += ['      - section: "Lab handbook"', '        contents:', '          - href: handbook/index.qmd', '            text: Overview',
           '          - handbook/joining.qmd', '          - handbook/EnGeL-GUIDE-LABRULES.qmd', '          - handbook/EnGeL-GUIDE-FILES.qmd',
-          '          - handbook/EnGeL-GUIDE-SAMPLES.qmd', '          - handbook/internal.qmd']
+          '          - handbook/EnGeL-GUIDE-SAMPLES.qmd', '          - handbook/EnGeL-GUIDE-DOI.qmd', '          - handbook/internal.qmd']
     # Equipment: its own section, with the instrument list first and then every instrument guide in handbook/equipment/ (by title)
     eq_guides = []
     for f in sorted(globp('handbook/equipment/*.qmd')):
