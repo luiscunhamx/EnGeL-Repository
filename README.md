@@ -61,6 +61,20 @@ How to contribute: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 A release (GitHub → Releases → *Draft a new release*, tag `vX.Y.Z`, e.g. `v1.0.0`) publishes the website and, once the Zenodo–GitHub integration is switched on, gets a DOI for the whole handbook. Protocols in a release should have status `released` and no `[TO CONFIRM]`.
 
+### A DOI for each protocol
+
+Every released protocol (and guide) gets its own Zenodo record in the [EnGeL community](https://zenodo.org/communities/engel/), so it can be cited on its own. The record has two DOIs: one for each version (`protocol-doi`, cited in papers for the version that was used) and one for all versions (`concept-doi`, always resolves to the latest). Both, with `zenodo-id`, are written into the YAML header by `tools/zenodo_deposit.py`; the "How to cite" block shows them. A DOI cannot be deleted once published, so a protocol gets one only when it is released.
+
+1. The protocol is ready: `status: released`, no `[TO CONFIRM]`, every author with an ORCID (or `no-orcid: true`), and the co-authors agree to the publication.
+2. Set the token in your shell (Zenodo → Account → Applications → Personal access token, scopes `deposit:write` and `deposit:actions`; never in a file):
+   PowerShell `$env:ZENODO_TOKEN = "..."` · bash `export ZENODO_TOKEN=...`
+3. `python tools/zenodo_deposit.py reserve protocols/molb/EnGeL-MOLB-MB.qmd` creates the draft (or a new version of the existing record), reserves the DOI and writes it into the header.
+4. `quarto render protocols/molb/EnGeL-MOLB-MB.qmd`, so the PDF carries the DOI.
+5. `python tools/zenodo_deposit.py upload protocols/molb/EnGeL-MOLB-MB.qmd` uploads the PDF, bench sheet and `.qmd`. The script never publishes.
+6. Check the draft on Zenodo and press **Publish**. Then commit, open the pull request, merge, and run Publish for the website.
+
+Try it first with `--sandbox` (sandbox.zenodo.org, separate account and token `ZENODO_SANDBOX_TOKEN`; test DOIs; the `.qmd` is not changed). `python tools/zenodo_deposit.py status <file>` shows what Zenodo holds. `check.py` stops a release without a DOI and any sandbox DOI.
+
 ## Licence
 
 Text CC BY 4.0 (`LICENSE`), code MIT (`LICENSE-CODE`), fonts SIL OFL; logos belong to their institutions. See `LICENSES.md`.
