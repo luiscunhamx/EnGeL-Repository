@@ -5,7 +5,7 @@ no personal e-mail addresses; Materials reagents used in the procedure and vice 
 includes and internal links exist; version history and CHANGELOG match the version; DOIs (released = real Zenodo DOI)."""
 import os, re, sys, glob, yaml
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from prerender import read_qmd, resolve_includes, section, ROOT
+from prerender import read_qmd, resolve_includes, section, ROOT, globp
 os.chdir(ROOT)
 
 SECTIONS = ['Purpose and scope', 'Principle', 'Before you start', 'Materials', 'Reagent preparation', 'Procedure',
@@ -41,7 +41,7 @@ def names(meta):
         else: out.append(r)
     return [str(x) for x in out if x]
 
-for path in sorted(glob.glob('protocols/**/*.qmd', recursive=True)):
+for path in sorted(globp('protocols/**/*.qmd', recursive=True)):
     meta, raw = read_qmd(path)
     base = os.path.dirname(path)
     for inc in re.findall(r'\{\{<\s*include\s+(\S+)\s*>\}\}', raw):
@@ -117,7 +117,7 @@ for path in sorted(glob.glob('protocols/**/*.qmd', recursive=True)):
 
 # Guides (handbook/): lighter format, same rules for identity, versions, authors and [TO CONFIRM]
 GUIDE_REQUIRED = ['title', 'guide-id', 'version', 'date', 'status', 'author', 'version-history']
-for path in sorted(glob.glob('handbook/**/EnGeL-GUIDE-*.qmd', recursive=True)):
+for path in sorted(globp('handbook/**/EnGeL-GUIDE-*.qmd', recursive=True)):
     meta, raw = read_qmd(path)
     for k in GUIDE_REQUIRED:
         if k not in meta: err(path, f'YAML field missing: {k}')
@@ -143,7 +143,7 @@ for path in sorted(glob.glob('handbook/**/EnGeL-GUIDE-*.qmd', recursive=True)):
     for link in re.findall(r'\]\(([^)#]+\.qmd)\)', raw):
         if not os.path.exists(os.path.normpath(os.path.join(base, link))): err(path, f'broken link: {link}')
 
-for f in glob.glob('includes/*.qmd') + glob.glob('*.qmd') + glob.glob('workflows/*.qmd') + glob.glob('handbook/**/*.qmd', recursive=True):
+for f in globp('includes/*.qmd') + globp('*.qmd') + globp('workflows/*.qmd') + globp('handbook/**/*.qmd', recursive=True):
     for e in set(EMAIL.findall(open(f, encoding='utf-8').read())):
         if e not in ALLOWED_EMAILS: err(f, f'e-mail address not on the allowed list: {e}')
 

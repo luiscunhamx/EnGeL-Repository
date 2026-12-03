@@ -5,6 +5,7 @@ Version rule: patch (x.y.**Z**) = wording; minor (x.**Y**.0) = steps or values; 
 
 ## Unreleased
 
+- Build tools: `prerender.py` and `check.py` work on Windows (file paths with forward slashes; generated files written with LF line endings).
 - Handbook: a DOI for each protocol and guide. New `tools/zenodo_deposit.py` (reserve the DOI, upload PDF, bench sheet and source to a Zenodo draft in the `engel` community; never publishes; `--sandbox` for tests). New YAML fields `concept-doi` and `zenodo-id` next to `protocol-doi`; "How to cite" links the DOIs and gives the all-versions DOI. `check.py`: a released protocol or guide needs a real DOI; sandbox DOIs are refused. README: steps under *A DOI for each protocol*. `data/people.yml`: optional `family` / `given` for the name on Zenodo (Fernanda Benedet de Santo appears as "Santo, Fernanda").
 
 ## v1.0.0 (2026-12-02)
