@@ -1,0 +1,191 @@
+---
+title: "Giving a protocol its DOI on Zenodo"
+guide-id: EnGeL-GUIDE-DOI
+version: 1.0.0
+date: 2026-12-03
+status: draft
+author:
+  - name: Luís Cunha
+    orcid: 0000-0002-5870-2537
+    contribution: "lead; tested the procedure; review and approval"
+reviewed-by: Luís Cunha
+version-history:
+  - version: 1.0.0
+    date: 2026-12-03
+    change: "First version, after the first test on sandbox.zenodo.org (EnGeL-FAUNA-MAR-MORPH, 2026-12-03): one-time set-up, first DOI, new versions, sandbox test, troubleshooting, bringing in changes delivered as git bundles."
+    by: "Luís Cunha"
+---
+
+## Purpose
+
+This guide is for whoever maintains the handbook. It explains how a released protocol (or guide) gets its own DOI on Zenodo, so that it can be cited on its own, and how each new version gets a new DOI. The work is done by the script `tools/zenodo_deposit.py`; this guide says what to type, in which order, and what to do when something goes wrong.
+
+Every record goes into the lab's Zenodo community, [Environmental Genomics Laboratory (EnGeL-UC)](https://zenodo.org/communities/engel/).
+
+## How the DOIs work
+
+Each protocol has **one Zenodo record** with **two kinds of DOI**:
+
+| YAML field | What it is | Who uses it |
+|:--|:--|:--|
+| `protocol-doi` | DOI of this version (for example 1.2.0). A new version gets a new one. | Papers: cite the version that was used. |
+| `concept-doi` | DOI of all versions; always opens the latest. Never changes. | Web pages, CVs, "see our protocol". |
+| `zenodo-id` | Number of the Zenodo record of this version. | The script, to make the next version. |
+
+The script writes these three fields into the protocol's YAML header. The "How to cite" block of the protocol then shows both DOIs as links.
+
+::: {.callout-important title="A DOI is permanent"}
+A published Zenodo record and its DOI cannot be deleted, and its files cannot be changed afterwards (the description and other metadata can still be edited). A protocol therefore gets its DOI only when it is **released**. The script never presses Publish: you always check the draft on Zenodo first and publish it yourself.
+:::
+
+## Before you start
+
+A protocol is ready for its DOI when:
+
+1. `status: released` in its YAML header.
+2. No [TO CONFIRM] is left (`python tools/check.py` lists them).
+3. Every author has an ORCID, or `no-orcid: true` if it is confirmed that they have none.
+4. Every author agrees: their name and ORCID will be public and permanent on Zenodo.
+5. No text or figure from a kit manual or other third-party source is reproduced (paraphrased and cited is fine).
+
+The script checks points 1–3 and stops if one is missing.
+
+**Names on Zenodo.** Zenodo shows names as "family name, given names". The script takes the last word of the name as the family name ("Cruz, Sarah Louise"). If that is not what the person wants, set `family:` and `given:` for them in `data/people.yml`; for example Fernanda Benedet de Santo has `family: Santo` and `given: Fernanda`, and appears as "Santo, Fernanda". A name with particles (de, da, van, den …) and no `family:` stops the script.
+
+## One-time set-up on your computer
+
+Done once per computer. The commands are for PowerShell on Windows; on Linux or macOS use `export NAME=value` instead of `$env:NAME = "value"`.
+
+1. **Python with PyYAML.** Python 3.12 or later, then:
+   ```
+   python -m pip install pyyaml
+   ```
+2. **Make Quarto use the same Python.** If `quarto render` stops with `No module named 'yaml'`, Quarto is using another Python. Find yours with `(Get-Command python).Source` and set it permanently (applies to windows opened afterwards):
+   ```
+   setx QUARTO_PYTHON "C:\path\to\python.exe"
+   ```
+3. **Zenodo access token** (one for the real Zenodo, one for the sandbox; they are separate accounts):
+   - zenodo.org → your name (top right) → Applications → Personal access tokens → New token.
+   - Name it (for example "EnGeL handbook"), tick **deposit:write** and **deposit:actions**, create, and copy the token. It is shown only once.
+   - Do the same on **sandbox.zenodo.org** (sign in there first, with GitHub or ORCID).
+   - Keep the tokens in your password manager. Never put a token in a file in the repository, in an e-mail or in a chat.
+4. **The repository.** A clone of `EnGeL-Repository`, up to date (`git checkout main` then `git pull`).
+
+## Giving a protocol its first DOI
+
+Example: `protocols/fauna/EnGeL-FAUNA-MAR-MORPH.qmd`. Work in PowerShell, in the repository folder, on a new branch.
+
+1. **Branch.**
+   ```
+   git checkout main
+   git pull
+   git checkout -b doi-MAR-MORPH
+   ```
+2. **Token for this window only** (paste your zenodo.org token between the quotes; it is forgotten when the window closes):
+   ```
+   $env:ZENODO_TOKEN = "paste-token-here"
+   ```
+3. **Reserve the DOI.**
+   ```
+   python tools/zenodo_deposit.py reserve protocols/fauna/EnGeL-FAUNA-MAR-MORPH.qmd
+   ```
+   The script creates the Zenodo draft, reserves its DOI, and writes `protocol-doi`, `concept-doi` and `zenodo-id` into the protocol. It prints both DOIs and the link of the draft.
+4. **Render**, so that the PDF carries the DOI:
+   ```
+   quarto render protocols/fauna/EnGeL-FAUNA-MAR-MORPH.qmd
+   ```
+5. **Upload the files** to the draft (protocol PDF, bench sheet and the `.qmd` source):
+   ```
+   python tools/zenodo_deposit.py upload protocols/fauna/EnGeL-FAUNA-MAR-MORPH.qmd
+   ```
+6. **Check the draft on Zenodo** (link printed by the script; also under *My dashboard*). Check: the DOI shown under *Digital Object Identifier* is the one now in the protocol; resource type *Publication / Technical note*; title ending in the protocol ID; authors in the right order, with ORCIDs and affiliations; description; version, date and licence (CC BY 4.0); the three files; community *Environmental Genomics Laboratory*.
+7. **Publish** on Zenodo. From now on the DOI resolves.
+8. **Commit and publish the website.**
+   ```
+   git add protocols/fauna/EnGeL-FAUNA-MAR-MORPH.qmd
+   git commit -m "EnGeL-FAUNA-MAR-MORPH: Zenodo DOI"
+   git push -u origin doi-MAR-MORPH
+   ```
+   Open the pull request on GitHub, merge it when Checks are green, and run **Actions → Publish**. The protocol page now shows the DOIs in "How to cite".
+
+The DOI fields record where this version is published; they do not change the protocol, so they get no version bump of their own [TO CONFIRM: no version bump for adding the DOI fields]. A bump after `reserve` would also make the protocol's version differ from the version recorded on Zenodo.
+
+## A new version of a protocol that already has a DOI
+
+1. Make the change as usual: new version in `version` and `version-history`, CHANGELOG entry, `status: released`.
+2. Run steps 1–8 above. In step 3 the script sees `zenodo-id`, makes a **new version** of the same Zenodo record, and writes the new `protocol-doi`; `concept-doi` stays the same.
+
+If the version number has not changed, the script stops: a published version cannot get a second DOI.
+
+## Testing on the sandbox
+
+The sandbox (sandbox.zenodo.org) is a copy of Zenodo for tests: its DOIs (10.5072/…) are not real, and nothing there matters. Use it to try the procedure, for example after the script has been changed. In sandbox mode the `.qmd` is not changed (the test record numbers are kept in `tools/.zenodo_sandbox.json`, which is not committed), drafts are accepted, and no community is set.
+
+```
+$env:ZENODO_SANDBOX_TOKEN = "paste-sandbox-token-here"
+python tools/zenodo_deposit.py reserve protocols/fauna/EnGeL-FAUNA-MAR-MORPH.qmd --sandbox
+quarto render protocols/fauna/EnGeL-FAUNA-MAR-MORPH.qmd
+python tools/zenodo_deposit.py upload protocols/fauna/EnGeL-FAUNA-MAR-MORPH.qmd --sandbox
+```
+
+Check the draft on sandbox.zenodo.org as in step 6; publish it or delete it.
+
+To see what Zenodo holds for a protocol at any time:
+```
+python tools/zenodo_deposit.py status protocols/fauna/EnGeL-FAUNA-MAR-MORPH.qmd
+```
+
+## Troubleshooting
+
+| What you see | Why | What to do |
+|:--|:--|:--|
+| `STOP: ... is not ready for a DOI` with a list | Not released, [TO CONFIRM] left, or an author without ORCID | Fix the items listed; `python tools/check.py` shows the details |
+| `STOP: no access token` | The token is not set in this window | `$env:ZENODO_TOKEN = "..."` (or `ZENODO_SANDBOX_TOKEN` with `--sandbox`) |
+| `Zenodo answered 401` or `403` | Token wrong, expired, or without the two scopes; or a sandbox token used on zenodo.org (or the reverse) | Make a new token with deposit:write and deposit:actions on the right site |
+| `STOP: "..." cannot tell the family name` | Name with particles (de, van …) | Add `family:` (and `given:` if wanted) to that person in `data/people.yml` |
+| `STOP: PDF not found` or `... is older than ...` | The protocol was not rendered after `reserve` | `quarto render` the protocol, then `upload` again |
+| `STOP: ... is already published on Zenodo` | Same version as the published one | Bump the version (with CHANGELOG entry) first |
+| `STOP: the draft now has DOI ...` | The draft on Zenodo and the protocol disagree | Do not publish; open the draft, compare, and ask before going on |
+| `can't open file ... tools\zenodo_deposit.py` | Your local copy does not have the script yet | `git checkout main` then `git pull` |
+| `quarto render` stops with `No module named 'yaml'` | Quarto uses a Python without PyYAML | One-time set-up, steps 1–2 (`QUARTO_PYTHON`) |
+| `UnicodeEncodeError: 'charmap' codec` | Old version of the build tools on Windows | `git pull` on main; for one session, `$env:PYTHONUTF8 = "1"` |
+| The Zenodo form asks "Do you already have a DOI?" with nothing chosen | Draft made by an old version of the script | Choose **No, I need one** and press **Get a DOI now!**; the number must match `protocol-doi` |
+
+## Bringing in changes delivered as git bundles
+
+Until Claude can push to GitHub, changes to the handbook arrive as a **git bundle** (a single `.bundle` file holding a branch). Save it into `99_archive`, then, in the repository folder:
+
+1. Start from an up-to-date main:
+   ```
+   git checkout main
+   git pull
+   ```
+2. **New branch** (first time a branch arrives). The branch name must be written twice, as `name:name`:
+   ```
+   git fetch ..\99_archive\NAME.bundle NAME:NAME
+   git push -u origin NAME
+   ```
+   **Updated bundle for a branch you already have:**
+   ```
+   git checkout NAME
+   git pull ..\99_archive\NAME.bundle NAME
+   git push
+   ```
+3. On GitHub, open the pull request (`https://github.com/luiscunhamx/EnGeL-Repository/compare/main...NAME`), wait for Checks, and merge.
+4. Back on your computer: `git checkout main` then `git pull`.
+
+| Message | What to do |
+|:--|:--|
+| `fatal: couldn't find remote ref HEAD` | The branch name is missing after the bundle path: add `NAME:NAME` |
+| `Your local changes to the following files would be overwritten` | Something on your computer changed that file (Quarto sometimes edits `.gitignore`). If the change is not yours to keep: `git checkout -- FILE`, then pull again |
+| `Already up to date` although a new bundle was sent | The old file is still in `99_archive`: save the new bundle over it |
+| `The bundle requires these commits` | Your main is behind: `git checkout main`, `git pull`, then fetch again |
+
+## Version history and citation
+
+::: {.engel-history}
+:::
+
+## Open questions
+
+1. Adding the DOI fields at release: no version bump (as proposed here), or a patch bump? A bump would have to be made before `reserve`, so that the version on Zenodo matches.

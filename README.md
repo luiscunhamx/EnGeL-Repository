@@ -73,6 +73,8 @@ Every released protocol (and guide) gets its own Zenodo record in the [EnGeL com
 5. `python tools/zenodo_deposit.py upload protocols/molb/EnGeL-MOLB-MB.qmd` uploads the PDF, bench sheet and `.qmd`. The script never publishes.
 6. Check the draft on Zenodo and press **Publish**. Then commit, open the pull request, merge, and run Publish for the website.
 
+Step-by-step guide with set-up and troubleshooting: [EnGeL-GUIDE-DOI](handbook/EnGeL-GUIDE-DOI.qmd).
+
 Try it first with `--sandbox` (sandbox.zenodo.org, separate account and token `ZENODO_SANDBOX_TOKEN`; test DOIs; the `.qmd` is not changed). `python tools/zenodo_deposit.py status <file>` shows what Zenodo holds. `check.py` stops a release without a DOI and any sandbox DOI.
 
 ## Licence

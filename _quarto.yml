@@ -38,6 +38,7 @@ website:
           - handbook/EnGeL-GUIDE-LABRULES.qmd
           - handbook/EnGeL-GUIDE-FILES.qmd
           - handbook/EnGeL-GUIDE-SAMPLES.qmd
+          - handbook/EnGeL-GUIDE-DOI.qmd
           - handbook/internal.qmd
       - text: Equipment
         menu:
@@ -74,6 +75,7 @@ website:
           - handbook/EnGeL-GUIDE-LABRULES.qmd
           - handbook/EnGeL-GUIDE-FILES.qmd
           - handbook/EnGeL-GUIDE-SAMPLES.qmd
+          - handbook/EnGeL-GUIDE-DOI.qmd
           - handbook/internal.qmd
       - section: "Equipment"
         contents:
