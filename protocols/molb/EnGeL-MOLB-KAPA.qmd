@@ -30,7 +30,7 @@ consumables:
   - "qPCR plate and optical seal"
   - "Low-binding tubes"
 reagents:
-  - text: "KAPA Library Quantification Kit for Illumina (Roche) [TO CONFIRM: catalogue number], containing:"
+  - text: "KAPA Library Quantification Kit for Illumina (Roche, 07960140001), containing:"
     components:
       - text: "KAPA SYBR FAST qPCR Master Mix (2X)"
         name: "SYBR FAST Master Mix"
@@ -38,11 +38,11 @@ reagents:
         name: "Primer Mix"
       - text: "DNA Standards 1–6"
         name: "standards"
-  - text: "Library dilution buffer: 10 mM Tris-HCl pH 8.0–8.5 + 0.05% Tween 20 (called “TE pH = 8” in the source) [TO CONFIRM: name and recipe]"
+  - text: "Library dilution buffer: 10 mM Tris-HCl pH 8.0–8.5 + 0.05% Tween 20"
     name: "dilution buffer"
   - text: "PCR-grade water"
     name: "PCR-grade water"
-  - text: "Positive control, 200 nM [TO CONFIRM: product and catalogue number]"
+  - text: "KAPA Library Quantification DNA Control Standard (Roche, 07960140001), 200 pM"
     name: "positive control"
 bench-lots:
   - "KAPA Library Quantification Kit lot"
@@ -107,7 +107,7 @@ The library is diluted into the range of six DNA standards of known concentratio
 ## Reagent preparation
 
 - **Combined Master Mix + Primer Mix:** see the first steps of the Procedure (first use of the kit only).
-- **Library dilution buffer:** 10 mM Tris-HCl pH 8.0–8.5 + 0.05% Tween 20 [TO CONFIRM: preparation, storage and shelf life].
+- **Library dilution buffer:** 10 mM Tris-HCl pH 8.0–8.5 + 0.05% Tween 20 (e.g. 350 µL Tris-HCl (1M) + 175 µL Tween 20 (10%) + 34.475 mL water for 35 mL). It can be stored at room temperature or 4ºC and re-used. Always equilibrate the buffer to room temperature before use.
 
 ## Procedure
 
